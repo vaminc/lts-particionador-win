@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LtsParticionadorWin.Core/LtsParticionadorWin.Core.csproj" />
+    <Project Path="src/LtsParticionadorWin.Native/LtsParticionadorWin.Native.csproj" />
+    <Project Path="src/LtsParticionadorWin.Cli/LtsParticionadorWin.Cli.csproj" />
+    <Project Path="src/LtsParticionadorWin.App/LtsParticionadorWin.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LtsParticionadorWin.Tests/LtsParticionadorWin.Tests.csproj" />
+  </Folder>
+</Solution>

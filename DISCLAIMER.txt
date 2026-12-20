@@ -1,0 +1,32 @@
+Lts Particionador win - Aviso de garantia e limitação de responsabilidade
+
+Em resumo: o programa é cuidadoso, mas alterar partições sempre envolve risco.
+Faça backup dos seus dados antes. Os autores não podem se responsabilizar pelos seus dados.
+
+1. O Lts Particionador win é um software livre e de código aberto, fornecido "no estado em que se
+   encontra" ("as is") e "conforme disponível", sem garantia de qualquer tipo, expressa ou
+   implícita, incluindo, mas não se limitando a, garantias de comercialização, adequação a uma
+   finalidade específica e não violação de direitos de terceiros.
+
+2. Alterar partições nunca é totalmente isento de riscos. Falhas de hardware, queda de energia,
+   outros programas ou a escolha da partição errada podem causar perda de dados. O programa
+   confere cada alteração antes de aplicá-la, grava um backup da tabela de partições antes de
+   qualquer escrita destrutiva e usa apenas as funções de disco nativas do Windows, mas não é
+   possível eliminar esses riscos.
+
+3. Você usa o programa por sua conta e risco. É sua responsabilidade fazer backup dos seus dados
+   antes de criar, redimensionar, formatar ou excluir partições e conferir se cada alteração é
+   exatamente a que você deseja.
+
+4. Na extensão máxima permitida pela lei aplicável, os autores e colaboradores do Lts
+   Particionador win não serão responsáveis por qualquer perda ou corrupção de dados, danos a
+   hardware ou software, perda de tempo, perda de lucros ou qualquer outro dano direto,
+   indireto, incidental, especial ou consequente decorrente do uso ou da impossibilidade de usar
+   o programa, mesmo que tenham sido avisados da possibilidade de tais danos.
+
+5. Nada neste aviso limita qualquer responsabilidade que não possa ser limitada ou excluída
+   pela lei que se aplica a você.
+
+Ao copiar, instalar ou usar o Lts Particionador win você confirma que leu, entendeu e aceitou estes
+termos e a licença MIT que acompanha o programa. Se não aceitar, não copie, instale ou use o
+programa.

@@ -1,0 +1,320 @@
+<Window x:Class="LtsParticionadorWin.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LtsParticionadorWin.App.Controls"
+        Title="Lts Particionador win"
+        Width="820" Height="520" MinWidth="680" MinHeight="450"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBackground}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid x:Name="RootGrid" Margin="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <Border Grid.Row="0" Background="{DynamicResource HeaderBackground}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,0,0,1" Padding="12,7">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Accent}" VerticalAlignment="Center">
+                    <TextBlock Text="MP" Foreground="White" FontWeight="Bold" FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Lts Particionador win" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                    <TextBlock Text="Gerenciamento de discos e partições com APIs nativas do Windows" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ThemeButton" Style="{StaticResource ToolButton}" Content="Tema escuro" Click="ThemeButton_Click" ToolTip="Alterna entre tema claro e escuro" />
+                    <Button x:Name="BackupButton" Style="{StaticResource ToolButton}" Content="Backup da tabela" Click="BackupButton_Click" ToolTip="Salva um backup da tabela de partições do disco selecionado" />
+                    <Button x:Name="RestoreButton" Style="{StaticResource ToolButton}" Content="Restaurar backup" Click="RestoreButton_Click" ToolTip="Restaura uma tabela MBR/GPT a partir de um arquivo .bkp" />
+                    <Button x:Name="RefreshButton" Style="{StaticResource ToolButton}" Content="Atualizar" Click="RefreshButton_Click" Margin="0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Conteúdo -->
+        <Grid Grid.Row="1" Margin="6,6,6,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Lista de discos -->
+            <Border Grid.Column="0" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="6">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="4,2,4,4">
+                        <TextBlock Text="Discos" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                        <TextBlock x:Name="DiskCountText" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,1,0,0" />
+                    </StackPanel>
+                    <ListBox x:Name="DiskList" Grid.Row="1" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="DiskList_SelectionChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,4" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="6" Padding="7,5">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ListHoverBorder}" />
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ListHoverBackground}" />
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}" />
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding NumberText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                                    <Border Grid.Row="0" Grid.Column="1" Background="{Binding StyleBadgeBrush}" CornerRadius="3" Padding="4,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StyleText}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding StyleTextBrush}" />
+                                    </Border>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Model}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,2,0,0">
+                                        <TextBlock Text="{Binding SizeText}" FontSize="10.5" Foreground="{DynamicResource TextPrimary}" />
+                                        <TextBlock Text="  •  " FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                        <TextBlock Text="{Binding PartsText}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" />
+                                        <Border Background="{DynamicResource DangerSoft}" CornerRadius="3" Padding="4,0" Margin="5,0,0,0" Visibility="{Binding SystemVisibility}">
+                                            <TextBlock Text="Sistema" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Danger}" />
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Detalhes do disco -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Título do disco -->
+                <Border Grid.Row="0" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="10,5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock x:Name="DiskTitleText" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Text="Selecione um disco" />
+                            <TextBlock x:Name="DiskSubtitleText" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+                            <TextBlock x:Name="DiskFreeText" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Success}" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="DiskStyleText" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Mapa do disco -->
+                <Border Grid.Row="1" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="10,5,10,4" Margin="0,4,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="Mapa do disco" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" />
+                            <TextBlock x:Name="MapHintText" Text="Clique em um segmento para selecioná-lo" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <controls:DiskMapControl x:Name="DiskMap" Height="40" MinHeight="40" SegmentClicked="DiskMap_SegmentClicked" />
+                        <WrapPanel Margin="0,3,0,0" Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,9,0">
+                                <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource MapBasicFill}" BorderBrush="{DynamicResource MapBasicAccent}" BorderThickness="1" VerticalAlignment="Center" />
+                                <TextBlock Text="Básico" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="4,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,9,0">
+                                <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource MapFreeFill}" BorderBrush="{DynamicResource MapFreeAccent}" BorderThickness="1" VerticalAlignment="Center" />
+                                <TextBlock Text="Não alocado" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="4,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,9,0">
+                                <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource MapEfiFill}" BorderBrush="{DynamicResource MapEfiAccent}" BorderThickness="1" VerticalAlignment="Center" />
+                                <TextBlock Text="EFI / sistema" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="4,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,9,0">
+                                <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource MapReservedFill}" BorderBrush="{DynamicResource MapReservedAccent}" BorderThickness="1" VerticalAlignment="Center" />
+                                <TextBlock Text="Reservado" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="4,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,9,0">
+                                <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource MapRecoveryFill}" BorderBrush="{DynamicResource MapRecoveryAccent}" BorderThickness="1" VerticalAlignment="Center" />
+                                <TextBlock Text="Recuperação" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="4,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="8" Height="8" CornerRadius="2" Background="{DynamicResource MapOtherFill}" BorderBrush="{DynamicResource MapOtherAccent}" BorderThickness="1" VerticalAlignment="Center" />
+                                <TextBlock Text="Outro" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="4,0,0,0" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Barra de ações -->
+                <Border Grid.Row="2" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="7,4" Margin="0,4,0,0">
+                    <WrapPanel Orientation="Horizontal">
+                        <Button x:Name="NewVolumeButton" Style="{StaticResource PrimaryButton}" Content="Novo volume" Margin="0,0,5,0" Padding="11,5" Click="NewVolumeButton_Click" ToolTip="Cria uma partição no espaço não alocado selecionado" />
+                        <Button x:Name="ExtendButton" Style="{StaticResource ToolButton}" Content="Estender" Click="ExtendButton_Click" ToolTip="Amplia a partição selecionada usando o espaço livre adjacente" />
+                        <Button x:Name="ShrinkButton" Style="{StaticResource ToolButton}" Content="Encolher" Click="ShrinkButton_Click" ToolTip="Reduz a partição e o volume NTFS selecionados" />
+                        <Button x:Name="FormatButton" Style="{StaticResource ToolButton}" Content="Formatar" Click="FormatButton_Click" ToolTip="Formata o volume selecionado" />
+                        <Button x:Name="LabelButton" Style="{StaticResource ToolButton}" Content="Rótulo" Click="LabelButton_Click" ToolTip="Altera o rótulo do volume selecionado" />
+                        <Button x:Name="LetterButton" Style="{StaticResource ToolButton}" Content="Letra" Click="LetterButton_Click" ToolTip="Altera ou remove a letra de unidade do volume selecionado" />
+                        <Button x:Name="InitButton" Style="{StaticResource ToolButton}" Content="Inicializar disco" Click="InitButton_Click" ToolTip="Inicializa um disco sem tabela com MBR ou GPT" />
+                        <Button x:Name="DeleteButton" Style="{StaticResource DangerButton}" Content="Excluir partição" Margin="0" Padding="10,5" Click="DeleteButton_Click" ToolTip="Exclui a partição selecionada" />
+                    </WrapPanel>
+                </Border>
+
+                <!-- Tabela de partições -->
+                <Border Grid.Row="3" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="2" Margin="0,4,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Partições e espaço não alocado" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="8,3,8,2" />
+                        <DataGrid x:Name="PartitionGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Divider}"
+                                  Background="Transparent" BorderThickness="0" RowHeaderWidth="0" RowHeight="25"
+                                  FontSize="11" Foreground="{DynamicResource TextPrimary}"
+                                  SelectionMode="Single" SelectionUnit="FullRow"
+                                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False"
+                                  CanUserResizeRows="False" CanUserSortColumns="False"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  SelectionChanged="PartitionGrid_SelectionChanged"
+                                  MouseDoubleClick="PartitionGrid_MouseDoubleClick">
+                            <DataGrid.Resources>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{DynamicResource TableHeaderBackground}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="FontSize" Value="10.5" />
+                                    <Setter Property="Padding" Value="4,3" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+                                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                </Style>
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Setter Property="Cursor" Value="Hand" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource RowHover}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource RowSelected}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                                <Style TargetType="DataGridCell">
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Setter Property="Padding" Value="4,0" />
+                                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridCell">
+                                                <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter VerticalAlignment="Center" />
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </DataGrid.Resources>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="" Width="20">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="9" Height="9" Fill="{Binding AccentBrush}" Stroke="{Binding BorderBrush}" StrokeThickness="1.2" HorizontalAlignment="Left" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Part." Binding="{Binding NumberText}" Width="34" FontWeight="SemiBold" />
+                                <DataGridTextColumn Header="Tipo" Binding="{Binding TypeText}" Width="0.9*" />
+                                <DataGridTextColumn Header="Tamanho" Binding="{Binding SizeText}" Width="0.78*" />
+                                <DataGridTextColumn Header="Início" Binding="{Binding StartText}" Width="0.76*" />
+                                <DataGridTextColumn Header="Letra" Binding="{Binding LetterText}" Width="36" />
+                                <DataGridTextColumn Header="Sist. arq." Binding="{Binding FsText}" Width="0.76*" />
+                                <DataGridTextColumn Header="Rótulo" Binding="{Binding LabelText}" Width="1.48*" />
+                                <DataGridTextColumn Header="Situação" Binding="{Binding StatusText}" Width="1.42*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="EmptyText" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                                   IsHitTestVisible="False" Visibility="Collapsed"
+                                   Text="Este disco não possui uma tabela de partições reconhecida.&#x0a;Use &quot;Inicializar disco&quot; para criar uma tabela MBR ou GPT." />
+                    </Grid>
+                </Border>
+
+                <!-- Registro da operação -->
+                <Border x:Name="LogPanel" Grid.Row="4" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="8,3" Margin="0,4,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0">
+                            <TextBlock Text="Registro" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
+                            <TextBlock x:Name="LogSummaryText" FontSize="11" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="70,0,0,0" Text="Nenhuma operação executada nesta sessão." />
+                        </Grid>
+                        <TextBox x:Name="LogBox" Grid.Row="1" Height="22" Margin="0,2,0,0" IsReadOnly="True" BorderThickness="0"
+                                 Background="{DynamicResource LogBackground}" Foreground="{DynamicResource TextPrimary}" CaretBrush="{DynamicResource TextPrimary}" SelectionBrush="{DynamicResource Accent}" FontFamily="Consolas" FontSize="10.5"
+                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AcceptsReturn="True" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Barra de status / progresso -->
+        <Border Grid.Row="2" Background="{DynamicResource HeaderBackground}" BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" Padding="12,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ProgressBar x:Name="BusyBar" Grid.Column="0" Width="90" Height="5" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,8,0"
+                             Foreground="{DynamicResource Accent}" Background="{DynamicResource ProgressTrack}" BorderThickness="0" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusText" Grid.Column="1" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"
+                           Text="Pronto." TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="AdminText" Grid.Column="2" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Text="Administrador" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

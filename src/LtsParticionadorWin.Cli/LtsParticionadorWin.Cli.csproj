@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>mp</AssemblyName>
+    <RootNamespace>LtsParticionadorWin.Cli</RootNamespace>
+    <AssemblyTitle>Lts Particionador win CLI</AssemblyTitle>
+    <Description>Utilitário de linha de comando para gerenciar partições e volumes do Windows.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LtsParticionadorWin.Core\LtsParticionadorWin.Core.csproj" />
+    <ProjectReference Include="..\LtsParticionadorWin.Native\LtsParticionadorWin.Native.csproj" />
+  </ItemGroup>
+</Project>
